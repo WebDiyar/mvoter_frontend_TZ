@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useDispatch } from 'react-redux';
 import { setTables } from '@/store/tablesSlice';
+import TableLoading from '@/components/table/TableLoading';
+import TableError from '@/components/table/TableError';
 
 export default function TablePage() {
   const navigate = useNavigate();
@@ -50,47 +52,29 @@ export default function TablePage() {
     );
   };
 
+  const LogOut = () => {
+    localStorage.removeItem('token');
+    navigate('/login');
+  };
+
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-        <div className="bg-white rounded-lg shadow-md p-8 text-center max-w-sm w-full border">
-          <div className="animate-spin rounded-full h-12 w-12 border-2 border-blue-500 border-t-transparent mx-auto mb-4"></div>
-          <div className="text-lg font-medium text-gray-700">
-            Загрузка таблиц...
-          </div>
-          <div className="text-sm text-gray-500 mt-2">
-            Пожалуйста, подождите
-          </div>
-        </div>
-      </div>
-    );
+    return <TableLoading />;
   }
 
   if (isError) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-        <div className="bg-white rounded-lg shadow-md p-8 text-center max-w-sm w-full border border-red-200">
-          <div className="text-3xl text-red-500 mb-4">⚠️</div>
-          <div className="text-lg font-medium text-gray-800 mb-2">
-            Ошибка загрузки
-          </div>
-          <div className="text-red-600 text-sm mb-4">
-            {(error as Error).message}
-          </div>
-          <button
-            onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm"
-          >
-            Попробовать снова
-          </button>
-        </div>
-      </div>
-    );
+    return <TableError error={error} />;
   }
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
       <div className="w-full max-w-6xl mx-auto">
+        {/* Кнопка выхода */}
+        <button
+          onClick={() => LogOut()}
+          className={`px-4 py-2 rounded-lg font-medium transition-all bg-red-500 hover:bg-red-600 text-white mb-4`}
+        >
+          {'Выйти из аккаунта'}
+        </button>
         {/* Заголовок */}
         <div className="bg-white rounded-lg shadow-md p-6 border mb-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -187,10 +171,10 @@ export default function TablePage() {
               </div>
               <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
                 <div className="text-xl font-bold text-purple-600">
-                  {new Set(tables.map((t) => t.UserID)).size}
+                  {tables[0]?.UserID}
                 </div>
                 <div className="text-sm text-purple-700">
-                  Активных пользователей
+                  UserId пользователя
                 </div>
               </div>
             </div>

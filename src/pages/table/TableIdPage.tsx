@@ -9,13 +9,8 @@ import {
 } from '@/hooks/useTableRow';
 import { useSelector } from 'react-redux';
 import type { RootState } from '@/store';
-
-const OperationSpinner = ({ operation }: { operation: string }) => (
-  <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-medium">
-    <div className="animate-spin rounded-full h-3 w-3 border-2 border-blue-500 border-t-transparent"></div>
-    {operation}...
-  </div>
-);
+import TableRowLoading from '@/components/tableRow/TableRowLoading';
+import TableRowError from '@/components/tableRow/TableRowError';
 
 export default function TablePageByIdRow() {
   const { id } = useParams<{ id: string }>();
@@ -165,61 +160,16 @@ export default function TablePageByIdRow() {
   };
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-        <div className="bg-white rounded-lg shadow-md p-8 text-center max-w-sm w-full border">
-          <div className="animate-spin rounded-full h-12 w-12 border-2 border-blue-500 border-t-transparent mx-auto mb-4"></div>
-          <div className="text-lg font-medium text-gray-700">
-            Загрузка данных таблицы...
-          </div>
-          <div className="text-sm text-gray-500 mt-2">
-            Пожалуйста, подождите
-          </div>
-        </div>
-      </div>
-    );
+    return <TableRowLoading />;
   }
 
   if (isError) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-        <div className="bg-white rounded-lg shadow-md p-8 text-center max-w-sm w-full border border-red-200">
-          <div className="text-3xl text-red-500 mb-4">⚠️</div>
-          <div className="text-lg font-medium text-gray-800 mb-2">
-            Ошибка загрузки данных
-          </div>
-          <div className="text-red-600 text-sm mb-4">
-            {(error as Error).message}
-          </div>
-          <div className="flex gap-2 justify-center">
-            <button
-              onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm"
-            >
-              Попробовать снова
-            </button>
-            <button
-              onClick={() => navigate('/tables')}
-              className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors text-sm"
-            >
-              Назад к таблицам
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return <TableRowError error={error} navigate={navigate} />;
   }
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="w-full max-w-7xl mx-auto">
-        {(isCreating || isUpdating || isDeleting) && (
-          <div className="fixed top-4 right-4 z-50 space-y-2">
-            {isCreating && <OperationSpinner operation="Создание" />}
-            {isUpdating && <OperationSpinner operation="Обновление" />}
-            {isDeleting && <OperationSpinner operation="Удаление" />}
-          </div>
-        )}
         {/* Заголовок */}
         <div className="bg-white rounded-lg shadow-md p-6 border mb-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
